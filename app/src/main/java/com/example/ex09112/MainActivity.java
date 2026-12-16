@@ -1,6 +1,7 @@
 package com.example.ex09112;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.EditText;
@@ -74,7 +75,7 @@ TextView tvResult;
             {
                 if(operand2 == 0)
                 {
-                    Toast.makeText(this, "Divisior cannot be 0!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Divisor cannot be 0!", Toast.LENGTH_SHORT).show();
                 }
                 else
                 {
@@ -90,7 +91,8 @@ TextView tvResult;
 
     private String truncate(double n)
     {
-        BigDecimal bd = BigDecimal.valueOf(n);
+        Log.i("MainActivity", ""+n);
+        BigDecimal bd = BigDecimal.valueOf(n).stripTrailingZeros();
 
         // if it has 5 digits or fewer, no need to format
         if(bd.precision() <= 5)
