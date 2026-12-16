@@ -14,6 +14,10 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+
 public class MainActivity extends AppCompatActivity {
 EditText etOperand1;
 EditText etOperand2;
@@ -54,18 +58,18 @@ TextView tvResult;
 
             if(id == R.id.miAdd)
             {
-                String result = String.valueOf(operand1 + operand2);
-                tvResult.setText(String.format(result, "%.2f"));
+                double result = operand1+operand2;
+                tvResult.setText(truncate(result));
             }
             else if(id == R.id.miSub)
             {
-                String result = String.valueOf(operand1 - operand2);
-                tvResult.setText(String.format(result, "%.2f"));
+                double result = operand1-operand2;
+                tvResult.setText(truncate(result));
             }
             else if(id == R.id.miMul)
             {
-                String result = String.valueOf(operand1 * operand2);
-                tvResult.setText(String.format(result, "%.2f"));
+                double result = operand1*operand2;
+                tvResult.setText(truncate(result));
             }
             else if(id == R.id.miDiv)
             {
@@ -75,8 +79,8 @@ TextView tvResult;
                 }
                 else
                 {
-                    String result = String.valueOf(operand1 / operand2);
-                    tvResult.setText(String.format(result, "%.2f"));
+                    double result = operand1/operand2;
+                    tvResult.setText(truncate(result));
                 }
             }
 
@@ -85,10 +89,37 @@ TextView tvResult;
         return super.onOptionsItemSelected(item);
     }
 
-//    public String truncate(double n)
-//    {
-//
-//    }
+    public String truncate(double n)
+    {
+        if(n == 0.0)
+        {
+            return String.valueOf(n);
+        }
+
+        double abs = Math.abs(n);
+
+        BigDecimal bd = BigDecimal.valueOf(n);
+
+        // if it has 5 digits or fewer, no need to format
+        if(bd.precision() <= 5)
+        {
+            return String.valueOf(n);
+        }
+
+
+        // calculates the remaining digits / exponent for the final string.
+        // precision - total number of significant (value) digits
+        // scale - number of digits after the decimal point
+        // precision - scale - 1 = the power of 10 of the first significant digit
+        // precision - scale - 1 - 4 = account for 4 more digits since the limit is 5 significant digits
+        int exponent = (bd.precision() - bd.scale() - 1) - 4;
+
+        // truncate everything but the first 5 digits by moving the decimal point to where the 5 significant digits end
+        // setScale - take the rest of the digits off (no digits after the decimal point)
+        BigDecimal significand = bd.movePointLeft(exponent).setScale(0, RoundingMode.DOWN);
+        return String.format("%s*10^%d", significand.toPlainString(), exponent);
+    }
+
     public boolean validNumber(EditText et)
     {
         String t = et.getText().toString();
