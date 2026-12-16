@@ -31,8 +31,6 @@ TextView tvResult;
         etOperand1 = findViewById(R.id.etOperand1);
         etOperand2 = findViewById(R.id.etOperand2);
         tvResult = findViewById(R.id.tvResult);
-
-
     }
 
     @Override
@@ -53,6 +51,7 @@ TextView tvResult;
         }
         else if(validNumber(etOperand1) && validNumber(etOperand2))
         {
+            // numbers already validated
             double operand1 = Double.parseDouble(etOperand1.getText().toString());
             double operand2 = Double.parseDouble(etOperand2.getText().toString());
 
@@ -89,15 +88,8 @@ TextView tvResult;
         return super.onOptionsItemSelected(item);
     }
 
-    public String truncate(double n)
+    private String truncate(double n)
     {
-        if(n == 0.0)
-        {
-            return String.valueOf(n);
-        }
-
-        double abs = Math.abs(n);
-
         BigDecimal bd = BigDecimal.valueOf(n);
 
         // if it has 5 digits or fewer, no need to format
@@ -120,9 +112,11 @@ TextView tvResult;
         return String.format("%s*10^%d", significand.toPlainString(), exponent);
     }
 
-    public boolean validNumber(EditText et)
+    private boolean validNumber(EditText et)
     {
         String t = et.getText().toString();
+
+        // check for no input
         if(t.isEmpty())
         {
             Toast.makeText(this, "Enter a valid number!", Toast.LENGTH_SHORT).show();
@@ -132,22 +126,25 @@ TextView tvResult;
         int index = 0;
         int len = t.length();
 
+        // account for signed numbers
         if(t.charAt(index) == '-')
         {
-            if(len == 1)
+            if(len == 1) // a standalone '-' is not a valid number
             {
                 Toast.makeText(this, "Enter a valid number!", Toast.LENGTH_SHORT).show();
                 return false;
             }
-            index++;
+            index++; // if the first character is a minus (signed number), validate the number starting from the next character
         }
 
+        // check if the number starts or ends with a decimal dot, as this is not valid input
         if(t.charAt(index) == '.' || t.charAt(len - 1) == '.')
         {
             Toast.makeText(this, "Enter a valid number!", Toast.LENGTH_SHORT).show();
             return false;
         }
 
+        // check that the input only contains digits and up to ONE decimal dot between them
         int countDots = 0;
         char c = ' ';
         for(int i = index; i < len; i++)
@@ -164,6 +161,7 @@ TextView tvResult;
             }
         }
 
+        // there should only be no dots or one dot
         if(countDots > 1)
         {
             Toast.makeText(this, "Enter a valid number!", Toast.LENGTH_SHORT).show();
