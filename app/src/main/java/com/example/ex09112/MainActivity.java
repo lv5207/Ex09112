@@ -91,7 +91,6 @@ TextView tvResult;
 
     private String truncate(double n)
     {
-        Log.i("MainActivity", ""+n);
         BigDecimal bd = BigDecimal.valueOf(n).stripTrailingZeros();
 
         // if it has 5 digits or fewer, no need to format
